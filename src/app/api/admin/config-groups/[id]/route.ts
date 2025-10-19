@@ -1,11 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-
-const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -16,7 +11,13 @@ export async function PATCH(
     const body = await request.json();
     const { help_text } = body;
 
-    const { data, error } = await supabase
+    // Create admin client directly in the API route
+    const supabaseAdmin = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!
+    );
+
+    const { data, error } = await supabaseAdmin
       .from('config_groups')
       .update({ help_text })
       .eq('id', id)
@@ -29,6 +30,7 @@ export async function PATCH(
 
     return NextResponse.json(data);
   } catch (error) {
+    console.error('API Error:', error);
     return NextResponse.json(
       { error: 'Failed to update configuration group' },
       { status: 500 }

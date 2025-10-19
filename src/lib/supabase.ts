@@ -16,18 +16,6 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
   },
 });
 
-// Server-side Supabase client (with service role for admin operations)
-export const supabaseAdmin = createClient<Database>(
-  supabaseUrl,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
-  }
-);
-
 // Real-time channel helpers
 export const createRealtimeChannel = (channelName: string) => {
   return supabase.channel(channelName);
@@ -119,19 +107,6 @@ export const fetchUserOrders = async (userId: string) => {
     .order('created_at', { ascending: false });
 
   return { data, error };
-};
-
-// Admin helpers
-export const isUserAdmin = async (userId: string) => {
-  const { data, error } = await supabase
-    .from('admin_roles')
-    .select('role')
-    .eq('user_id', userId)
-    .single();
-
-  if (error || !data) return false;
-  
-  return ['super_admin', 'admin', 'editor'].includes(data.role);
 };
 
 export default supabase;

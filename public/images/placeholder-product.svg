@@ -1,0 +1,10 @@
+<!-- Placeholder SVG for product images -->
+<svg width="600" height="600" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="600" fill="#F5F5F7"/>
+  <rect x="150" y="200" width="300" height="200" rx="12" fill="white" stroke="#E5E5E7" stroke-width="2"/>
+  <circle cx="220" cy="250" r="20" fill="#E5E5E7"/>
+  <path d="M200 320L240 280L280 320L320 280L360 320" stroke="#E5E5E7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="300" y="450" text-anchor="middle" font-family="system-ui, -apple-system" font-size="18" font-weight="500" fill="#86868B">
+    Product Image
+  </text>
+</svg>

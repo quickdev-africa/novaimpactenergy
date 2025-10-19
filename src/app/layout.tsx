@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import Navigation from '@/components/layout/Navigation'
 
 export const metadata: Metadata = {
   title: 'NovaImpact Energy - Premium Solar Inverter Systems',
@@ -15,6 +16,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
+        <Navigation />
         {children}
       </body>
     </html>

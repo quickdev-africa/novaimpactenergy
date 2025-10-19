@@ -10,4 +10,4 @@ This project is connected to:
 
 ## Development
 
-More details coming soon...
+More details coming soon...supabase projects create novaimpactenergy

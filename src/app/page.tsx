@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-light-bg">
@@ -12,12 +14,12 @@ export default function HomePage() {
             Apple-style design meets renewable energy innovation.
           </p>
           <div className="flex gap-4 justify-center">
-            <button className="btn-primary">
-              Configure Your System
-            </button>
-            <button className="btn-secondary">
-              View Products
-            </button>
+            <Link href="/itel" className="btn-primary">
+              Explore iTel Products
+            </Link>
+            <Link href="/itel" className="btn-secondary">
+              View All Brands
+            </Link>
           </div>
         </div>
       </div>

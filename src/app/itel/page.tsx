@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
@@ -35,7 +35,10 @@ const categories = ['All products', 'Hybrid', 'Off-grid', 'On-grid'];
 export default function ItelPage() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const productScrollRef = useRef<HTMLDivElement>(null);
+  const categoryScrollRef = useRef<HTMLDivElement>(null);
   const [selectedCategory, setSelectedCategory] = useState('All products');
+  const [showLeftArrow, setShowLeftArrow] = useState(false);
+  const [showRightArrow, setShowRightArrow] = useState(true);
 
   // Filter products based on selected category
   const filteredProducts = selectedCategory === 'All products' 
@@ -62,6 +65,57 @@ export default function ItelPage() {
     }
   };
 
+  const scrollCategories = (direction: 'left' | 'right') => {
+    if (categoryScrollRef.current) {
+      const scrollAmount = 150;
+      categoryScrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      });
+    }
+  };
+
+  // Handle arrow click - moves to next/previous category
+  const handleArrowClick = (direction: 'left' | 'right') => {
+    const currentIndex = categories.indexOf(selectedCategory);
+    let newIndex;
+    
+    if (direction === 'right' && currentIndex < categories.length - 1) {
+      newIndex = currentIndex + 1;
+    } else if (direction === 'left' && currentIndex > 0) {
+      newIndex = currentIndex - 1;
+    } else {
+      return; // Already at the end
+    }
+    
+    const newCategory = categories[newIndex];
+    setSelectedCategory(newCategory);
+    
+    // Scroll to show the selected category
+    scrollCategories(direction);
+  };
+
+  // Check scroll position and update arrow visibility
+  const handleCategoryScroll = () => {
+    if (!categoryScrollRef.current) return;
+    
+    const { scrollLeft, scrollWidth, clientWidth } = categoryScrollRef.current;
+    const currentIndex = categories.indexOf(selectedCategory);
+    
+    // Show left arrow if not at first category
+    setShowLeftArrow(currentIndex > 0);
+    
+    // Show right arrow if not at last category
+    setShowRightArrow(currentIndex < categories.length - 1);
+  };
+
+  // Initialize arrow visibility when component mounts or category changes
+  useEffect(() => {
+    const currentIndex = categories.indexOf(selectedCategory);
+    setShowLeftArrow(currentIndex > 0);
+    setShowRightArrow(currentIndex < categories.length - 1);
+  }, [selectedCategory]);
+
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
@@ -74,22 +128,69 @@ export default function ItelPage() {
 
       {/* Product Categories and Horizontal Scrolling Grid */}
       <section className="max-w-7xl mx-auto px-4 mb-20">
-        {/* Category Filter Tabs */}
-        <div className="flex justify-center mb-12">
-          <div className="bg-gray-100 rounded-full p-1 inline-flex shadow-sm">
-            {categories.map((category) => (
+        {/* Category Filter Tabs - Apple Style Horizontal Scroll */}
+        <div className="flex justify-center mb-12 px-4">
+          {/* Desktop Version - No embedded arrows */}
+          <div className="hidden sm:block">
+            <div className="flex bg-gray-100 rounded-full p-1 shadow-sm">
+              {categories.map((category) => (
+                <button
+                  key={category}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`px-6 py-3 rounded-full text-sm font-medium transition-all duration-300 whitespace-nowrap flex-shrink-0 ${
+                    selectedCategory === category
+                      ? 'bg-black text-white shadow-lg'
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-200'
+                  }`}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Mobile Version - With embedded arrows */}
+          <div className="sm:hidden relative w-full max-w-sm">
+            <div 
+              ref={categoryScrollRef}
+              onScroll={handleCategoryScroll}
+              className="flex bg-gray-100 rounded-full p-1 shadow-sm overflow-x-auto scrollbar-hide scroll-smooth"
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            >
+              {categories.map((category) => (
+                <button
+                  key={category}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-300 whitespace-nowrap flex-shrink-0 ${
+                    selectedCategory === category
+                      ? 'bg-black text-white shadow-lg'
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-200'
+                  }`}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+            
+            {/* Embedded Left Arrow */}
+            {showLeftArrow && (
               <button
-                key={category}
-                onClick={() => setSelectedCategory(category)}
-                className={`px-8 py-3 rounded-full text-sm font-medium transition-all duration-300 ${
-                  selectedCategory === category
-                    ? 'bg-black text-white shadow-lg transform scale-105'
-                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-200'
-                }`}
+                onClick={() => handleArrowClick('left')}
+                className="absolute left-1 top-1/2 -translate-y-1/2 w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-md z-10 hover:bg-gray-50 transition-colors"
               >
-                {category}
+                <ChevronLeft size={14} />
               </button>
-            ))}
+            )}
+            
+            {/* Embedded Right Arrow */}
+            {showRightArrow && (
+              <button
+                onClick={() => handleArrowClick('right')}
+                className="absolute right-1 top-1/2 -translate-y-1/2 w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-md z-10 hover:bg-gray-50 transition-colors"
+              >
+                <ChevronRight size={14} />
+              </button>
+            )}
           </div>
         </div>
 
@@ -116,24 +217,28 @@ export default function ItelPage() {
             </div>
           </div>
 
-          {/* Scrollable Product Container */}
+          {/* Scrollable Product Container - Mobile Responsive */}
           <div 
             ref={productScrollRef}
-            className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth snap-x snap-mandatory"
+            style={{ 
+              scrollbarWidth: 'none', 
+              msOverflowStyle: 'none',
+              WebkitOverflowScrolling: 'touch'
+            }}
           >
             {filteredProducts.map((product) => (
-              <div key={product.id} className="min-w-[280px] text-center group flex-shrink-0">
-                <div className="aspect-square bg-gray-50 rounded-2xl mb-4 p-6 flex items-center justify-center group-hover:bg-gray-100 transition-colors">
+              <div key={product.id} className="min-w-[280px] text-center group flex-shrink-0 snap-start">
+                <div className="aspect-square bg-gray-50 rounded-2xl mb-6 p-8 flex items-center justify-center group-hover:bg-gray-100 transition-colors">
                   <Image
                     src={product.image}
                     alt={product.name}
-                    width={200}
+                    width={300}
                     height={200}
                     className="object-contain"
                   />
                 </div>
-                <h3 className="text-lg font-medium mb-1 text-gray-900">{product.name}</h3>
+                <h3 className="text-2xl font-medium mb-1 text-gray-900">{product.name}</h3>
                 <p className="text-gray-600 mb-1 text-sm">{product.description}</p>
                 <p className="text-sm text-gray-500 mb-4">From {product.price}</p>
                 <button className="bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-medium hover:bg-blue-700 transition-colors w-full">

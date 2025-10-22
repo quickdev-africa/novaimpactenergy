@@ -1,24 +1,25 @@
-import type { Metadata } from 'next'
-import './globals.css'
-import Navigation from '@/components/layout/Navigation'
+import type { Metadata } from "next";
+import "./globals.css";
+import ClientBody from "./ClientBody";
+import { CartProvider } from "@/context/CartContext";
 
 export const metadata: Metadata = {
-  title: 'NovaImpact Energy - Premium Solar Inverter Systems',
-  description: 'Configure your perfect solar inverter system with our Apple-style product configurator. Premium hybrid inverters, battery storage, and complete solar solutions.',
-  keywords: 'solar inverter, hybrid inverter, battery storage, solar energy, Nigeria, renewable energy',
-}
+  title: "Nova Impact Energy - Solar Inverters, PV Modules & Battery Solutions",
+  description: "Shop premium solar inverters, PV modules, batteries and accessories from leading brands like Itel. Professional solar solutions with expert support and competitive pricing.",
+};
 
 export default function RootLayout({
   children,
-}: {
-  children: React.ReactNode
-}) {
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html lang="en">
-      <body className="antialiased">
-        <Navigation />
-        {children}
-      </body>
+    <html lang="en" suppressHydrationWarning>
+      <ClientBody>
+        <CartProvider>
+          {children}
+        </CartProvider>
+      </ClientBody>
     </html>
-  )
+  );
 }

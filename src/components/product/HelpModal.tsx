@@ -3,7 +3,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import { HelpModalProps } from '@/types/database';
-import Button from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
 
 const HelpModal: React.FC<HelpModalProps> = ({
   isOpen,

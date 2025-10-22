@@ -1,306 +1,412 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { Product } from '@/types/database';
-import { fetchProductsByCategory } from '@/lib/supabase-queries';
-import { formatCurrency } from '@/lib/utils';
-import Button from '@/components/ui/Button';
+import { ChevronRight, ChevronLeft } from 'lucide-react';
+import { Navbar } from '@/components/Navbar';
 
-export default function ITelBrandPage() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+// Extended Itel product data with categories
+const itelProducts = [
+  // Hybrid Products
+  { id: 1, name: 'Itel Power Pro 3K', category: 'Hybrid', price: '£2,499', description: '3000W Hybrid Inverter', image: '/images/macbook-air-m3.jpg' },
+  { id: 2, name: 'Itel Power Pro Max', category: 'Hybrid', price: '£3,999', description: '5000W Hybrid Inverter', image: '/images/apple-store/macbook-pro-1.jpg' },
+  { id: 3, name: 'Itel Hybrid Pro 6K', category: 'Hybrid', price: '£4,499', description: '6000W Hybrid System', image: '/images/macbook-air-m3.jpg' },
+  { id: 4, name: 'Itel Hybrid Elite 8K', category: 'Hybrid', price: '£5,999', description: '8000W Premium Hybrid', image: '/images/apple-store/macbook-pro-1.jpg' },
+  
+  // Off-Grid Products  
+  { id: 5, name: 'Itel Off-Grid 2K', category: 'Off-grid', price: '£1,999', description: '2000W Off-Grid System', image: '/images/apple-store/imac-1.jpg' },
+  { id: 6, name: 'Itel Off-Grid Pro 4K', category: 'Off-grid', price: '£3,299', description: '4000W Off-Grid Solution', image: '/images/iphone-16-pro.jpg' },
+  { id: 7, name: 'Itel Remote Power', category: 'Off-grid', price: '£2,799', description: 'Remote Area Power System', image: '/images/apple-store/imac-1.jpg' },
+  { id: 8, name: 'Itel Cabin Pro', category: 'Off-grid', price: '£3,599', description: 'Cabin & RV System', image: '/images/iphone-16-pro.jpg' },
+  
+  // On-Grid Products
+  { id: 9, name: 'Itel Grid Tie 5K', category: 'On-grid', price: '£2,299', description: '5000W Grid-Tie Inverter', image: '/images/macbook-air-m3.jpg' },
+  { id: 10, name: 'Itel Grid Pro 10K', category: 'On-grid', price: '£4,199', description: '10000W Grid-Tie System', image: '/images/apple-store/macbook-pro-1.jpg' },
+  { id: 11, name: 'Itel Commercial Grid', category: 'On-grid', price: '£6,799', description: 'Commercial Grid Solution', image: '/images/apple-store/imac-1.jpg' },
+  { id: 12, name: 'Itel Grid Master', category: 'On-grid', price: '£5,499', description: 'Advanced Grid Integration', image: '/images/iphone-16-pro.jpg' },
+  
+  // Additional Products
+  { id: 13, name: 'Itel Solar Mono 400W', category: 'Hybrid', price: '£299', description: 'Monocrystalline Panel', image: '/images/apple-store/imac-1.jpg' },
+  { id: 14, name: 'Itel PowerBank Pro', category: 'Off-grid', price: '£999', description: 'Lithium Battery Storage', image: '/images/iphone-16-pro.jpg' },
+];
 
-  useEffect(() => {
-    const loadProducts = async () => {
-      setLoading(true);
-      // For now, fetch all products - later we'll filter by iTel brand
-      const { data, error } = await fetchProductsByCategory('550e8400-e29b-41d4-a716-446655440001');
-      
-      if (data) {
-        setProducts(data);
-      }
-      
-      setLoading(false);
-    };
+const categories = ['All products', 'Hybrid', 'Off-grid', 'On-grid'];
 
-    loadProducts();
-  }, []);
+export default function ItelPage() {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const productScrollRef = useRef<HTMLDivElement>(null);
+  const [selectedCategory, setSelectedCategory] = useState('All products');
+
+  // Filter products based on selected category
+  const filteredProducts = selectedCategory === 'All products' 
+    ? itelProducts 
+    : itelProducts.filter(product => product.category === selectedCategory);
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const scrollAmount = 400;
+      scrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      });
+    }
+  };
+
+  const scrollProducts = (direction: 'left' | 'right') => {
+    if (productScrollRef.current) {
+      const scrollAmount = 300;
+      productScrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      });
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-light-bg">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200">
-        <div className="container-max section-padding py-4">
-          <nav className="text-sm text-gray-600">
-            <Link href="/" className="hover:text-dark transition-colors">Home</Link>
-            <span className="mx-2">›</span>
-            <span className="text-dark font-medium">iTel</span>
-          </nav>
+    <div className="min-h-screen bg-white">
+      <Navbar />
+      {/* Mac-style Header */}
+      <section className="pt-11">
+        <div className="text-center py-12">
+          <h1 className="text-6xl font-normal text-black mb-8">Itel</h1>
         </div>
-      </header>
+      </section>
+
+      {/* Product Categories and Horizontal Scrolling Grid */}
+      <section className="max-w-7xl mx-auto px-4 mb-20">
+        {/* Category Filter Tabs */}
+        <div className="flex justify-center mb-12">
+          <div className="bg-gray-100 rounded-full p-1 inline-flex shadow-sm">
+            {categories.map((category) => (
+              <button
+                key={category}
+                onClick={() => setSelectedCategory(category)}
+                className={`px-8 py-3 rounded-full text-sm font-medium transition-all duration-300 ${
+                  selectedCategory === category
+                    ? 'bg-black text-white shadow-lg transform scale-105'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-200'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Horizontal Scrolling Product Grid */}
+        <div className="relative">
+          {/* Scroll Navigation Buttons */}
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-2xl font-medium text-gray-900">
+              {selectedCategory === 'All products' ? 'All Itel Products' : `Itel ${selectedCategory} Systems`}
+            </h2>
+            <div className="flex gap-2">
+              <button
+                onClick={() => scrollProducts('left')}
+                className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300 transition-colors"
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button
+                onClick={() => scrollProducts('right')}
+                className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300 transition-colors"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          </div>
+
+          {/* Scrollable Product Container */}
+          <div 
+            ref={productScrollRef}
+            className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            {filteredProducts.map((product) => (
+              <div key={product.id} className="min-w-[280px] text-center group flex-shrink-0">
+                <div className="aspect-square bg-gray-50 rounded-2xl mb-4 p-6 flex items-center justify-center group-hover:bg-gray-100 transition-colors">
+                  <Image
+                    src={product.image}
+                    alt={product.name}
+                    width={200}
+                    height={200}
+                    className="object-contain"
+                  />
+                </div>
+                <h3 className="text-lg font-medium mb-1 text-gray-900">{product.name}</h3>
+                <p className="text-gray-600 mb-1 text-sm">{product.description}</p>
+                <p className="text-sm text-gray-500 mb-4">From {product.price}</p>
+                <button className="bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-medium hover:bg-blue-700 transition-colors w-full">
+                  Buy
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-white to-light-bg">
-        <div className="container-max section-padding py-20">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            {/* Brand Content */}
-            <div>
-              <div className="mb-6">
-                <span className="inline-block px-4 py-2 bg-accent/10 text-accent text-sm font-medium rounded-full mb-6">
-                  Premium Solar Solutions
-                </span>
-                <h1 className="text-display text-dark mb-6">
-                  <span className="text-accent">iTel</span> Hybrid Inverters
-                </h1>
-                <p className="text-body text-gray-600 mb-8">
-                  Experience the future of energy independence with iTel's premium hybrid solar inverters. 
-                  Advanced technology meets Apple-inspired design for the ultimate power solution.
-                </p>
-              </div>
-
-              {/* Brand Features */}
-              <div className="grid sm:grid-cols-2 gap-6 mb-8">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 bg-accent/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg className="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-dark mb-1">Smart Energy Management</h3>
-                    <p className="text-sm text-gray-600">AI-powered optimization for maximum efficiency</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 bg-accent/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg className="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-dark mb-1">Mobile Monitoring</h3>
-                    <p className="text-sm text-gray-600">Real-time control from anywhere</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 bg-accent/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg className="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-dark mb-1">Premium Quality</h3>
-                    <p className="text-sm text-gray-600">Built to last with superior components</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 bg-accent/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg className="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M12 2.25a9.75 9.75 0 100 19.5 9.75 9.75 0 000-19.5z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-dark mb-1">Expert Support</h3>
-                    <p className="text-sm text-gray-600">Professional installation & service</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <Button size="lg">
-                  Explore Products
-                </Button>
-                <Button variant="secondary" size="lg">
-                  Download Catalog
-                </Button>
-              </div>
-            </div>
-
-            {/* Brand Image */}
-            <div className="relative">
-              <div className="aspect-square bg-gradient-to-br from-accent/5 to-accent/20 rounded-3xl overflow-hidden shadow-apple">
-                <Image
-                  src="/images/placeholder-product.svg"
-                  alt="iTel Hybrid Inverter"
-                  width={600}
-                  height={600}
-                  className="w-full h-full object-cover"
-                  priority
-                />
-              </div>
-              {/* Floating Badge */}
-              <div className="absolute -top-4 -right-4 bg-white rounded-2xl shadow-apple p-4">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-accent">2Y</div>
-                  <div className="text-xs text-gray-600">Warranty</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Product Showcase */}
-      <section className="bg-white">
-        <div className="container-max section-padding py-16">
-          <div className="text-center mb-12">
-            <h2 className="text-display text-dark mb-6">Our Product Range</h2>
-            <p className="text-body text-gray-600 max-w-2xl mx-auto">
-              Discover our comprehensive range of hybrid solar inverters, each designed to deliver 
-              exceptional performance and reliability for your energy needs.
+      <section className="relative mb-20">
+        <div className="bg-black text-white py-24 px-4 text-center">
+          <div className="max-w-4xl mx-auto">
+            <h2 className="text-5xl font-normal mb-6">
+              If you can dream it,<br />Itel can do it.
+            </h2>
+            <p className="text-xl text-gray-300 mb-8">
+              From residential rooftops to commercial installations, Itel delivers clean energy solutions that power your vision of independence.
             </p>
-          </div>
-
-          {loading ? (
-            <div className="text-center py-16">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent mx-auto mb-4"></div>
-              <p className="text-gray-600">Loading products...</p>
-            </div>
-          ) : products.length === 0 ? (
-            <div className="text-center py-16">
-              <div className="text-6xl mb-4">⚡</div>
-              <h3 className="text-headline text-dark mb-4">Products Coming Soon</h3>
-              <p className="text-body text-gray-600 mb-8">
-                We're preparing our iTel product lineup. Check back soon for our premium inverter collection!
-              </p>
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {products.map((product) => (
-                <div key={product.id} className="group">
-                  <div className="card overflow-hidden hover:shadow-xl transition-all duration-300 group-hover:scale-[1.02]">
-                    {/* Product Image */}
-                    <div className="aspect-square bg-gray-50 overflow-hidden">
-                      <Image
-                        src={product.featured_image || '/images/placeholder-product.svg'}
-                        alt={product.name}
-                        width={400}
-                        height={400}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    </div>
-                    
-                    {/* Product Info */}
-                    <div className="p-6">
-                      <h3 className="text-headline text-dark mb-2">
-                        {product.name}
-                      </h3>
-                      <p className="text-body text-gray-600 mb-4 line-clamp-2">
-                        {product.description}
-                      </p>
-                      
-                      {/* Price */}
-                      <div className="mb-6">
-                        <span className="text-caption text-gray-500">Starting from</span>
-                        <div className="text-xl font-bold text-dark">
-                          {formatCurrency(product.base_price)}
-                        </div>
-                      </div>
-
-                      {/* Actions */}
-                      <div className="space-y-3">
-                        <Link href={`/itel/${product.slug}`} className="block">
-                          <Button className="w-full">
-                            View Details
-                          </Button>
-                        </Link>
-                        <Link href={`/itel/${product.slug}/configure`} className="block">
-                          <Button variant="secondary" className="w-full">
-                            Configure System
-                          </Button>
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Why iTel Section */}
-      <section className="bg-light-bg">
-        <div className="container-max section-padding py-16">
-          <div className="text-center mb-12">
-            <h2 className="text-display text-dark mb-6">Why Choose iTel?</h2>
-            <p className="text-body text-gray-600 max-w-2xl mx-auto">
-              Experience the difference that premium engineering and thoughtful design can make 
-              in your energy independence journey.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {/* Advanced Technology */}
-            <div className="text-center">
-              <div className="w-16 h-16 bg-accent/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                <svg className="w-8 h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                </svg>
-              </div>
-              <h3 className="text-headline text-dark mb-4">Advanced Technology</h3>
-              <p className="text-body text-gray-600">
-                Cutting-edge MPPT algorithms and smart battery management for optimal performance 
-                in all weather conditions.
-              </p>
-            </div>
-
-            {/* Apple-Style Design */}
-            <div className="text-center">
-              <div className="w-16 h-16 bg-accent/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                <svg className="w-8 h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zM21 5a2 2 0 00-2-2h-4a2 2 0 00-2 2v12a4 4 0 004 4h4a2 2 0 002-2V5z" />
-                </svg>
-              </div>
-              <h3 className="text-headline text-dark mb-4">Premium Design</h3>
-              <p className="text-body text-gray-600">
-                Sleek, minimalist design inspired by Apple's aesthetic philosophy. 
-                Beautiful products that complement modern homes.
-              </p>
-            </div>
-
-            {/* Comprehensive Support */}
-            <div className="text-center">
-              <div className="w-16 h-16 bg-accent/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                <svg className="w-8 h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M12 12h.01M12 2.25a9.75 9.75 0 100 19.5 9.75 9.75 0 000-19.5z" />
-                </svg>
-              </div>
-              <h3 className="text-headline text-dark mb-4">Complete Support</h3>
-              <p className="text-body text-gray-600">
-                From initial consultation to installation and ongoing maintenance, 
-                our expert team supports you every step of the way.
-              </p>
-            </div>
+            <button className="bg-blue-600 text-white px-8 py-3 rounded-full font-medium hover:bg-blue-700 transition-colors">
+              Learn more
+            </button>
           </div>
         </div>
       </section>
 
-      {/* Call to Action */}
-      <section className="bg-white">
-        <div className="container-max section-padding py-16">
+      {/* Why Itel Section */}
+      <section className="max-w-7xl mx-auto px-4 mb-20">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl font-normal mb-4">Why Itel is the best choice for solar energy.</h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           <div className="text-center">
-            <h2 className="text-display text-dark mb-6">Ready to Go Solar?</h2>
-            <p className="text-body text-gray-600 max-w-2xl mx-auto mb-8">
-              Take the first step towards energy independence with iTel's premium hybrid inverters. 
-              Configure your perfect system today.
-            </p>
-            <div className="flex gap-4 justify-center">
-              <Button size="lg">
-                Start Configuration
-              </Button>
-              <Button variant="secondary" size="lg">
-                Schedule Consultation
-              </Button>
+            <div className="w-16 h-16 mx-auto mb-6 bg-blue-100 rounded-full flex items-center justify-center">
+              <span className="text-2xl">⚡</span>
+            </div>
+            <h3 className="text-xl font-medium mb-3">Peak Performance</h3>
+            <p className="text-gray-600">Industry-leading 99.5% efficiency ratings deliver maximum energy harvest from every ray of sunlight.</p>
+          </div>
+          <div className="text-center">
+            <div className="w-16 h-16 mx-auto mb-6 bg-green-100 rounded-full flex items-center justify-center">
+              <span className="text-2xl">🔒</span>
+            </div>
+            <h3 className="text-xl font-medium mb-3">Built to Last</h3>
+            <p className="text-gray-600">15-year warranty backed by rigorous testing and premium components for decades of reliable service.</p>
+          </div>
+          <div className="text-center">
+            <div className="w-16 h-16 mx-auto mb-6 bg-purple-100 rounded-full flex items-center justify-center">
+              <span className="text-2xl">📱</span>
+            </div>
+            <h3 className="text-xl font-medium mb-3">Smart Control</h3>
+            <p className="text-gray-600">Monitor and optimize your system remotely with our intelligent app and 24/7 cloud-based analytics.</p>
+          </div>
+          <div className="text-center">
+            <div className="w-16 h-16 mx-auto mb-6 bg-orange-100 rounded-full flex items-center justify-center">
+              <span className="text-2xl">🌱</span>
+            </div>
+            <h3 className="text-xl font-medium mb-3">Future Ready</h3>
+            <p className="text-gray-600">Advanced grid-tie technology and battery integration prepare you for tomorrow's energy landscape.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Horizontal Scroll Section - "Get to know Itel" */}
+      <section className="mb-20">
+        <div className="max-w-7xl mx-auto px-4 mb-8">
+          <div className="flex justify-between items-center">
+            <h2 className="text-4xl font-normal">Get to know Itel.</h2>
+            <div className="flex gap-2">
+              <button
+                onClick={() => scroll('left')}
+                className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300 transition-colors"
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button
+                onClick={() => scroll('right')}
+                className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300 transition-colors"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div 
+          ref={scrollRef}
+          className="flex gap-6 overflow-x-auto scrollbar-hide px-4 pb-4 scroll-smooth"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
+          <div className="min-w-[320px] bg-gradient-to-br from-blue-600 to-purple-700 rounded-2xl p-8 text-white flex-shrink-0">
+            <h3 className="text-2xl font-medium mb-4">Advanced MPPT Technology</h3>
+            <p className="text-blue-100 mb-6">Maximize energy harvest with intelligent power point tracking that adapts to changing conditions.</p>
+            <div className="w-full h-32 bg-blue-800 rounded-lg flex items-center justify-center">
+              <span className="text-4xl">⚡</span>
+            </div>
+          </div>
+
+          <div className="min-w-[320px] bg-gradient-to-br from-green-600 to-teal-700 rounded-2xl p-8 text-white flex-shrink-0">
+            <h3 className="text-2xl font-medium mb-4">Smart Grid Integration</h3>
+            <p className="text-green-100 mb-6">Seamlessly connect to the grid with automatic switching and load balancing capabilities.</p>
+            <div className="w-full h-32 bg-green-800 rounded-lg flex items-center justify-center">
+              <span className="text-4xl">🔌</span>
+            </div>
+          </div>
+
+          <div className="min-w-[320px] bg-gradient-to-br from-orange-600 to-red-700 rounded-2xl p-8 text-white flex-shrink-0">
+            <h3 className="text-2xl font-medium mb-4">Battery Management</h3>
+            <p className="text-orange-100 mb-6">Intelligent charging algorithms extend battery life while ensuring optimal energy storage.</p>
+            <div className="w-full h-32 bg-orange-800 rounded-lg flex items-center justify-center">
+              <span className="text-4xl">🔋</span>
+            </div>
+          </div>
+
+          <div className="min-w-[320px] bg-gradient-to-br from-purple-600 to-pink-700 rounded-2xl p-8 text-white flex-shrink-0">
+            <h3 className="text-2xl font-medium mb-4">Remote Monitoring</h3>
+            <p className="text-purple-100 mb-6">Track performance, diagnose issues, and optimize settings from anywhere in the world.</p>
+            <div className="w-full h-32 bg-purple-800 rounded-lg flex items-center justify-center">
+              <span className="text-4xl">📱</span>
+            </div>
+          </div>
+
+          <div className="min-w-[320px] bg-gradient-to-br from-gray-800 to-black rounded-2xl p-8 text-white flex-shrink-0">
+            <h3 className="text-2xl font-medium mb-4">Weather Protection</h3>
+            <p className="text-gray-300 mb-6">IP65-rated enclosures protect against dust, moisture, and extreme weather conditions.</p>
+            <div className="w-full h-32 bg-gray-900 rounded-lg flex items-center justify-center">
+              <span className="text-4xl">🛡️</span>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Help me choose Section */}
+      <section className="bg-gray-50 py-20 mb-20">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <h2 className="text-4xl font-normal mb-6">Help me choose.</h2>
+              <p className="text-xl text-gray-600 mb-8">
+                Answer a few questions to find the right solar solution for your home or business.
+              </p>
+              <button className="bg-blue-600 text-white px-8 py-3 rounded-full font-medium hover:bg-blue-700 transition-colors">
+                Get started
+              </button>
+            </div>
+            <div className="relative bg-gradient-to-br from-blue-100 to-purple-100 rounded-2xl p-8 h-96 flex items-center justify-center">
+              <div className="text-center">
+                <div className="text-6xl mb-4">🏠</div>
+                <p className="text-gray-600 font-medium">Solar Consultation</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Switch to Itel Section */}
+      <section className="max-w-7xl mx-auto px-4 mb-20">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl font-normal mb-6">Switch to Itel.</h2>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+          <div className="text-center">
+            <h3 className="text-2xl font-medium mb-4">Upgrade your existing system</h3>
+            <p className="text-gray-600 mb-6">
+              Trade in your old inverter and upgrade to Itel's advanced hybrid technology with exclusive trade-in pricing.
+            </p>
+            <div className="bg-gradient-to-br from-green-100 to-blue-100 rounded-xl h-64 flex items-center justify-center mb-6">
+              <div className="text-center">
+                <div className="text-5xl mb-2">🔄</div>
+                <p className="font-medium text-gray-700">System Upgrade</p>
+              </div>
+            </div>
+          </div>
+          <div className="text-center">
+            <h3 className="text-2xl font-medium mb-4">Professional installation</h3>
+            <p className="text-gray-600 mb-6">
+              Our certified technicians ensure seamless installation and system integration with comprehensive warranty coverage.
+            </p>
+            <div className="bg-gradient-to-br from-orange-100 to-red-100 rounded-xl h-64 flex items-center justify-center mb-6">
+              <div className="text-center">
+                <div className="text-5xl mb-2">👷</div>
+                <p className="font-medium text-gray-700">Professional Installation</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Itel Essentials Section */}
+      <section className="bg-gray-50 py-20 mb-20">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-normal mb-6">Itel essentials.</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="text-center">
+              <div className="bg-white rounded-2xl p-8 mb-4 h-48 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="text-4xl mb-2">📊</div>
+                  <p className="text-sm text-gray-600">Monitoring Kit</p>
+                </div>
+              </div>
+              <h3 className="text-lg font-medium mb-2">Smart Monitoring Kit</h3>
+              <p className="text-gray-600 text-sm mb-2">Real-time system analytics</p>
+              <p className="font-medium">£199</p>
+            </div>
+            <div className="text-center">
+              <div className="bg-white rounded-2xl p-8 mb-4 h-48 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="text-4xl mb-2">🔧</div>
+                  <p className="text-sm text-gray-600">Mounting System</p>
+                </div>
+              </div>
+              <h3 className="text-lg font-medium mb-2">Premium Mounting</h3>
+              <p className="text-gray-600 text-sm mb-2">Roof and ground systems</p>
+              <p className="font-medium">£299</p>
+            </div>
+            <div className="text-center">
+              <div className="bg-white rounded-2xl p-8 mb-4 h-48 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="text-4xl mb-2">⚠️</div>
+                  <p className="text-sm text-gray-600">Safety Disconnect</p>
+                </div>
+              </div>
+              <h3 className="text-lg font-medium mb-2">Safety Disconnect</h3>
+              <p className="text-gray-600 text-sm mb-2">Code-compliant protection</p>
+              <p className="font-medium">£149</p>
+            </div>
+            <div className="text-center">
+              <div className="bg-white rounded-2xl p-8 mb-4 h-48 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="text-4xl mb-2">🔌</div>
+                  <p className="text-sm text-gray-600">Cable Management</p>
+                </div>
+              </div>
+              <h3 className="text-lg font-medium mb-2">Cable Kit</h3>
+              <p className="text-gray-600 text-sm mb-2">Professional grade wiring</p>
+              <p className="font-medium">£99</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer CTA */}
+      <section className="bg-black text-white py-20">
+        <div className="max-w-4xl mx-auto px-4 text-center">
+          <h2 className="text-4xl font-normal mb-6">Unlock the world of clean energy.</h2>
+          <p className="text-xl text-gray-300 mb-8">
+            Join thousands of homeowners and businesses already powering their future with Itel solar solutions.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <button className="bg-blue-600 text-white px-8 py-3 rounded-full font-medium hover:bg-blue-700 transition-colors">
+              Get Quote
+            </button>
+            <button className="border border-gray-600 text-white px-8 py-3 rounded-full font-medium hover:border-gray-400 transition-colors">
+              Find Installer
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* CSS for hiding scrollbar */}
+      <style jsx>{`
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
     </div>
   );
 }

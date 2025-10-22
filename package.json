@@ -1,49 +1,45 @@
 {
-  "name": "novaimpactenergy",
+  "name": "nova-impact-energy",
   "version": "1.0.0",
-  "description": "A new project initialized with GitHub and Vercel integration.",
-  "main": "index.js",
+  "private": true,
+  "description": "Nova Impact Energy - Solar inverters, PV modules, batteries and energy solutions",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "type-check": "tsc --noEmit"
+    "format": "next lint --fix",
+    "postinstall": "echo 'Skipping postinstall script'"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/quickdev-africa/novaimpactenergy.git"
+  "engines": {
+    "node": ">=20.0.0"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/quickdev-africa/novaimpactenergy/issues"
-  },
-  "homepage": "https://github.com/quickdev-africa/novaimpactenergy#readme",
   "dependencies": {
-    "@headlessui/react": "^2.2.9",
+    "@radix-ui/react-dialog": "^1.1.7",
+    "@radix-ui/react-dropdown-menu": "^2.1.7",
+    "@radix-ui/react-popover": "^1.1.7",
+    "@radix-ui/react-slot": "^1.2.0",
     "@supabase/supabase-js": "^2.75.1",
-    "@tailwindcss/postcss": "^4.1.14",
-    "@types/node": "^24.8.1",
-    "@types/react": "^19.2.2",
-    "@types/react-dom": "^19.2.2",
     "autoprefixer": "^10.4.21",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "dotenv": "^17.2.3",
-    "lucide-react": "^0.546.0",
-    "next": "^15.5.6",
-    "postcss": "^8.5.6",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "tailwind-merge": "^3.3.1",
-    "tailwindcss": "^4.1.14",
-    "typescript": "^5.9.3"
+    "lucide-react": "^0.475.0",
+    "next": "^14.1.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tailwind-merge": "^3.0.1",
+    "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^8.46.1",
-    "@typescript-eslint/parser": "^8.46.1",
-    "eslint": "^9.38.0",
-    "eslint-config-next": "^15.5.6"
+    "@biomejs/biome": "1.9.4",
+    "@eslint/eslintrc": "^3",
+    "@types/node": "^20",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "eslint": "^8",
+    "eslint-config-next": "14.1.0",
+    "postcss": "^8",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5"
   }
 }

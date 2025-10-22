@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ProductWithConfiguration } from '@/types/database';
-import Button from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
 import { formatCurrency } from '@/lib/utils';
 import { fetchProductBySlug } from '@/lib/supabase-queries';
 
@@ -73,7 +73,7 @@ export default function ProductDetailsPage({ params }: ProductDetailsPageProps) 
           <nav className="text-sm text-gray-600">
             <Link href="/" className="hover:text-dark transition-colors">Home</Link>
             <span className="mx-2">›</span>
-            <Link href="/itel" className="hover:text-dark transition-colors">iTel</Link>
+            <Link href="/itel" className="hover:text-dark transition-colors">Itel</Link>
             <span className="mx-2">›</span>
             <span className="text-dark font-medium">{product.name}</span>
           </nav>
@@ -128,7 +128,7 @@ export default function ProductDetailsPage({ params }: ProductDetailsPageProps) 
             <div>
               <div className="mb-4">
                 <span className="inline-block px-3 py-1 bg-accent/10 text-accent text-sm font-medium rounded-full mb-4">
-                  iTel Premium Series
+                  Itel Premium Series
                 </span>
                 <h1 className="text-display text-dark mb-4">{product.name}</h1>
                 <p className="text-body text-gray-600 mb-6">{product.description}</p>

@@ -10,7 +10,7 @@ export default function Navigation() {
 
   const navLinks = [
     { href: '/', label: 'Home' },
-    { href: '/itel', label: 'iTel' },
+    { href: '/itel', label: 'Itel' },
     { href: '/about', label: 'About' },
     { href: '/contact', label: 'Contact' },
   ];

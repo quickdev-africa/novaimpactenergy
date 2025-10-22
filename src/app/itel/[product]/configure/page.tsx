@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ProductWithConfiguration } from '@/types/database';
 import ConfigGroup from '@/components/product/ConfigGroup';
-import Button from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
 import { formatCurrency, calculateConfigurationPrice } from '@/lib/utils';
 import { fetchProductBySlug } from '@/lib/supabase-queries';
 
@@ -105,7 +105,7 @@ export default function ConfigurePage({ params }: ConfigurePageProps) {
           <nav className="text-sm text-gray-600">
             <Link href="/" className="hover:text-dark transition-colors">Home</Link>
             <span className="mx-2">›</span>
-            <Link href="/itel" className="hover:text-dark transition-colors">iTel</Link>
+            <Link href="/itel" className="hover:text-dark transition-colors">Itel</Link>
             <span className="mx-2">›</span>
             <Link href={`/itel/${productSlug}`} className="hover:text-dark transition-colors">{product.name}</Link>
             <span className="mx-2">›</span>

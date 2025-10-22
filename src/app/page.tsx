@@ -1,127 +1,265 @@
-import Link from 'next/link';
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+import Image from "next/image";
+import Link from "next/link";
+import { categories, helpOptions, storeFeatures, products } from "@/data/products";
 
-export default function HomePage() {
+export default function Home() {
   return (
-    <main className="min-h-screen bg-light-bg">
-      {/* Hero Section */}
-      <div className="container-max section-padding py-20">
-        <div className="text-center">
-          <h1 className="text-display text-dark mb-6">
-            Premium Solar Inverter Systems
-          </h1>
-          <p className="text-body text-gray-600 max-w-2xl mx-auto mb-8">
-            Configure your perfect hybrid inverter system with our intuitive product configurator. 
-            Apple-style design meets renewable energy innovation.
-          </p>
-          <div className="flex gap-4 justify-center">
-            <Link href="/itel" className="btn-primary">
-              Explore iTel Products
-            </Link>
-            <Link href="/itel" className="btn-secondary">
-              View All Brands
-            </Link>
-          </div>
-        </div>
-      </div>
+    <main>
+      <Navbar />
 
-      {/* Preview Section */}
-      <div className="container-max section-padding py-16">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          {/* Product Image */}
-          <div className="card p-8">
-            <div className="aspect-square bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center">
-              <div className="text-gray-400 text-center">
-                <div className="w-24 h-24 bg-gray-300 rounded-lg mx-auto mb-4"></div>
-                <p className="text-sm">Product Image</p>
-                <p className="text-xs text-gray-500">Coming from Cloudinary</p>
-              </div>
-            </div>
-          </div>
+      {/* Store section */}
+      <section className="pt-8 pb-4 px-6 md:px-12">
+        <div className="max-w-6xl mx-auto">
+          <h1 className="text-4xl font-semibold text-[#1d1d1f] mb-2">Nova Impact Energy.</h1>
+          <p className="text-2xl text-[#1d1d1f] mb-10">Premium solar solutions for a sustainable future.</p>
 
-          {/* Configuration Preview */}
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-headline text-dark mb-2">
-                Hybrid Solar Inverter 5.5kVA
-              </h2>
-              <p className="text-caption">
-                Base Price: ₦485,000
-              </p>
-            </div>
-
-            {/* Configuration Steps Preview */}
-            <div className="space-y-4">
-              {[
-                'Power Rating: 5.5kVA / 4.4kW',
-                'Inverter Type: Hybrid Mode',
-                'Battery Storage: 10kWh LiFePO₄',
-                'Solar Input: 5kW Array',
-                'Mounting: Roof Mount (Pitched)',
-                'Accessories: Breaker Kit + Surge Protection',
-                'Monitoring: Wi-Fi + Mobile App',
-                'Warranty: 2-Year Standard'
-              ].map((step, index) => (
-                <div key={index} className="flex items-center gap-3">
-                  <div className="w-6 h-6 rounded-full bg-accent text-white text-xs flex items-center justify-center font-medium">
-                    {index + 1}
-                  </div>
-                  <span className="text-body text-gray-700">{step}</span>
+          {/* Product Categories */}
+          <div className="flex overflow-x-auto pb-4 space-x-10 md:justify-center">
+            {categories.map((category) => (
+              <Link
+                key={category.name}
+                href={category.href}
+                className="flex flex-col items-center space-y-2 min-w-[80px]"
+              >
+                <div className="w-20 h-20 flex items-center justify-center">
+                  <Image
+                    src={category.image}
+                    alt={category.name}
+                    width={80}
+                    height={80}
+                    className="w-auto h-auto"
+                  />
                 </div>
-              ))}
-            </div>
+                <span className="text-xs text-[#1d1d1f]">{category.name}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            <div className="pt-4 border-t border-gray-200">
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-headline">Total Price:</span>
-                <span className="text-display text-accent">₦1,245,000</span>
+      {/* Latest Products section */}
+      <section className="py-8 px-6 md:px-12">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl font-medium text-[#1d1d1f] mb-2">Latest innovations. <span className="font-normal">Discover cutting-edge solar technology.</span></h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+            {latestProducts.map((product) => (
+              <div key={product.name} className="product-card group rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
+                <div className="p-6">
+                  <h3 className="text-xl font-medium mb-1">{product.name}</h3>
+                  <p className="text-sm mb-2">{product.tagline}</p>
+                  <Link href={product.href} className="text-[#0071e3] text-sm font-medium hover:underline">
+                    {product.linkText} &gt;
+                  </Link>
+                </div>
+                <div className="p-4 relative overflow-hidden">
+                  <Link href={product.href}>
+                    <Image
+                      src={product.image}
+                      alt={product.name}
+                      width={400}
+                      height={300}
+                      className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105"
+                      priority
+                    />
+                  </Link>
+                </div>
               </div>
-              <button className="btn-primary w-full">
-                Add to Cart
-              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Help section */}
+      <section className="py-8 px-6 md:px-12">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl font-medium text-[#1d1d1f] mb-2">Help is here. <span className="font-normal">Whenever and however you need it.</span></h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+            <div className="product-card p-6 group">
+              <div className="mb-20">
+                <h3 className="text-xl font-medium mb-2">Shop one-on-one with a Specialist in-store.</h3>
+                <p className="text-sm text-[#1d1d1f]">Book a free appointment to get answers to your questions and personalised shopping help.</p>
+              </div>
+              <div className="mt-4">
+                <Image
+                  src="/images/shop-with-specialist.jpg"
+                  alt="Shop with Specialist"
+                  width={120}
+                  height={120}
+                  className="w-auto h-auto"
+                />
+                <Link href="/shop-with-specialist" className="text-[#0071e3] text-sm font-medium hover:underline">
+                  Book a shopping session &gt;
+                </Link>
+              </div>
+            </div>
+            <div className="product-card p-6 group">
+              <div className="mb-20">
+                <h3 className="text-xl font-medium mb-2">Join free sessions at your Apple Store.</h3>
+                <p className="text-sm text-[#1d1d1f]">Learn about your device and get help from Apple Creatives at Today at Apple.</p>
+              </div>
+              <div className="mt-4">
+                <Image
+                  src="/images/today-at-apple.jpg"
+                  alt="Today at Apple"
+                  width={120}
+                  height={120}
+                  className="w-auto h-auto"
+                />
+                <Link href="/today-at-apple" className="text-[#0071e3] text-sm font-medium hover:underline">
+                  Sign up &gt;
+                </Link>
+              </div>
+            </div>
+            <div className="product-card p-6 group">
+              <div className="mb-20">
+                <h3 className="text-xl font-medium mb-2">Set up your new device from a Specialist.</h3>
+                <p className="text-sm text-[#1d1d1f]">Book a free online session to learn the basics and get set up.</p>
+              </div>
+              <div className="mt-4">
+                <Image
+                  src="/images/setup-device.jpg"
+                  alt="Setup Device"
+                  width={120}
+                  height={120}
+                  className="w-auto h-auto"
+                />
+                <Link href="/setup-device" className="text-[#0071e3] text-sm font-medium hover:underline">
+                  Book a session &gt;
+                </Link>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Status Section */}
-      <div className="container-max section-padding py-16 bg-white">
-        <div className="text-center">
-          <h2 className="text-headline text-dark mb-8">
-            Platform Status
-          </h2>
-          <div className="grid md:grid-cols-3 gap-6">
-            <div className="card p-6">
-              <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
+      {/* Apple Store Difference section */}
+      <section className="py-8 px-6 md:px-12">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl font-medium text-[#1d1d1f] mb-2">The Apple Store difference. <span className="font-normal">Even more reasons to shop with us.</span></h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-6">
+            {storeFeatures.map((feature) => (
+              <div key={feature.title} className="product-card p-6 group rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
+                <div className="mb-4 text-2xl">
+                  {feature.icon}
+                </div>
+                <h3 className="text-lg font-medium mb-2">{feature.title}</h3>
+                <p className="text-sm text-[#1d1d1f] mb-4">{feature.description}</p>
+                {feature.linkText && (
+                  <Link href={feature.href || "/"} className="text-[#0071e3] text-sm font-medium hover:underline">
+                    {feature.linkText} &gt;
+                  </Link>
+                )}
               </div>
-              <h3 className="font-semibold mb-2">GitHub Connected</h3>
-              <p className="text-caption">Repository: quickdev-africa/novaimpactenergy</p>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Accessories section */}
+      <section className="py-8 px-6 md:px-12">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl font-medium text-[#1d1d1f] mb-2">Accessories. <span className="font-normal">Essentials that pair perfectly with your favourite devices.</span></h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+            <div className="product-card p-6 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
+              <h3 className="text-xl font-medium mb-2">In with the new.</h3>
+              <p className="text-sm text-[#1d1d1f] mb-4">The accessories you love, designed for the products you treasure.</p>
+              <div className="grid grid-cols-3 gap-4 mt-4">
+                <div className="bg-[#f5f5f7] rounded-xl p-2 aspect-square flex items-center justify-center">
+                  <Image
+                    src="/images/apple-store/in-with-new.jpg"
+                    alt="iPhone Case"
+                    width={64}
+                    height={64}
+                    className="h-16 w-16 object-contain"
+                  />
+                </div>
+                <div className="bg-[#f5f5f7] rounded-xl p-2 aspect-square flex items-center justify-center">
+                  <Image
+                    src="https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/MQPJ3?wid=572&hei=572&fmt=jpeg&qlt=95&.v=1673374526536"
+                    alt="AirTag"
+                    width={64}
+                    height={64}
+                    className="h-16 w-16 object-contain"
+                  />
+                </div>
+                <div className="bg-[#f5f5f7] rounded-xl p-2 aspect-square flex items-center justify-center">
+                  <Image
+                    src="https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/MQD83?wid=572&hei=572&fmt=jpeg&qlt=95&.v=1660803972361"
+                    alt="Apple Watch Band"
+                    width={64}
+                    height={64}
+                    className="h-16 w-16 object-contain"
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="card p-6">
-              <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
+            <div className="product-card p-6 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
+              <h3 className="text-xl font-medium mb-2">Loud and clear.</h3>
+              <p className="text-sm text-[#1d1d1f] mb-4">Unparalleled choices for rich, high-quality sound.</p>
+              <div className="mt-4">
+                <Image
+                  src="/images/apple-store/airpods-pro.jpg"
+                  alt="AirPods Pro"
+                  width={200}
+                  height={150}
+                  className="w-auto h-auto mx-auto"
+                />
               </div>
-              <h3 className="font-semibold mb-2">Vercel Deployed</h3>
-              <p className="text-caption">Auto-deployment from main branch</p>
             </div>
 
-            <div className="card p-6">
-              <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
+            <div className="product-card p-6 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
+              <h3 className="text-xl font-medium mb-2">Get 3 months of Apple Music free.</h3>
+              <p className="text-sm text-[#1d1d1f] mb-4">Included with the purchase of selected audio devices.*</p>
+              <div className="mt-4">
+                <Image
+                  src="/images/apple-music-free.jpg"
+                  alt="Apple Music"
+                  width={200}
+                  height={150}
+                  className="w-auto h-auto mx-auto"
+                />
               </div>
-              <h3 className="font-semibold mb-2">Supabase Linked</h3>
-              <p className="text-caption">Database & Auth ready</p>
             </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      <Footer />
     </main>
-  )
+  );
 }
+
+// Featured products for the Latest Products section
+const latestProducts = [
+  {
+    id: "itel-battery-pro",
+    name: products.find(p => p.id === "itel-battery-pro")?.name || "Itel PowerBank Pro",
+    tagline: products.find(p => p.id === "itel-battery-pro")?.tagline || "The ultimate energy storage.",
+    image: products.find(p => p.id === "itel-battery-pro")?.images?.[0] || "/images/iphone-16-pro.jpg",
+    href: `/products/itel-battery-pro`,
+    linkText: "Shop Now",
+  },
+  {
+    id: "itel-inverter-3k",
+    name: products.find(p => p.id === "itel-inverter-3k")?.name || "Itel Power Pro 3K",
+    tagline: products.find(p => p.id === "itel-inverter-3k")?.tagline || "Pure sine wave. Exceptionally efficient.",
+    image: products.find(p => p.id === "itel-inverter-3k")?.images?.[0] || "/images/macbook-air-m3.jpg",
+    href: `/products/itel-inverter-3k`,
+    linkText: "Shop Now",
+  },
+  {
+    id: "itel-solar-panel-bifacial",
+    name: products.find(p => p.id === "itel-solar-panel-bifacial")?.name || "Itel Solar Bifacial Pro",
+    tagline: products.find(p => p.id === "itel-solar-panel-bifacial")?.tagline || "Dual-sided power generation.",
+    image: products.find(p => p.id === "itel-solar-panel-bifacial")?.images?.[0] || "/images/apple-store/ipad-pro-1.jpg",
+    href: `/products/itel-solar-panel-bifacial`,
+    linkText: "Shop Now",
+  }
+];
